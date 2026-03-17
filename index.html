@@ -1,0 +1,715 @@
+"<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cap sur Monaco - RaceWay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            overflow-x: hidden;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            color: white;
+            padding: 0.5rem 4rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo img {
+            height: 70px;
+            width: auto;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+            padding: 0.5rem 1rem;
+        }
+
+        nav a:hover {
+            color: #dc143c;
+        }
+
+        .hero-event {
+            height: 69vh;
+            background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(220,20,60,0.7)), 
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23dc143c" width="1200" height="600"/><path fill="%23000" opacity="0.2" d="M0,300 Q300,150 600,300 T1200,300 L1200,600 L0,600 Z"/></svg>');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            margin-top: 80px;
+            position: relative;
+        }
+
+        .hero-event::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(220,20,60,0.3) 0%, transparent 70%);
+        }
+
+        .hero-event-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            padding: 2rem;
+        }
+
+        .hero-event-content h1 {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            letter-spacing: 3px;
+        }
+
+        .hero-event-content .date {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .hero-event-content p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: #dc143c;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.1rem;
+        }
+
+        .btn:hover {
+            background: #fff;
+            color: #dc143c;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(220, 20, 60, 0.3);
+        }
+
+        section {
+            padding: 5rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: #000;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: #dc143c;
+            margin: 1rem auto;
+        }
+
+        .parcours-section {
+            background: white;
+            padding: 5rem 2rem;
+        }
+
+        .parcours-map {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            margin: 3rem auto;
+            max-width: 1200px;
+	    max-height: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .parcours-map::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(220,20,60,0.2) 0%, transparent 50%);
+        }
+
+        .route-container {
+            position: relative;
+            height: 450px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #4A90E2 50%, #2E5C8A 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            margin:-1rem 0;
+        }
+
+        .route-container img {
+            width: 100%;
+            height: 114%;
+            object-fit: contain;
+            border-radius: 15px;
+        }
+
+        .route-cities {
+            display: flex;
+            justify-content: center;
+            margin-top: 2.5rem;
+	    margin-bottom: 1.5rem;
+            padding: 0 10%;
+            gap: 8rem;
+        }
+
+        .city-marker {
+            text-align: center;
+            color: white;
+        }
+
+        .city-marker h4 {
+            font-size: 2rem;
+            margin-bottom: 0rem;
+        }
+
+        .city-marker p {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .info-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-top: 4px solid #dc143c;
+            transition: transform 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-card h3 {
+            color: #dc143c;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlights-section {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            padding: 5rem 2rem;
+        }
+
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .highlight-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid #dc143c;
+        }
+
+        .highlight-card h3 {
+            color: #dc143c;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .highlight-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .highlight-card li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .highlight-card li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #dc143c;
+            font-weight: bold;
+        }
+
+        .guests-section {
+            background: white;
+            padding: 5rem 2rem;
+        }
+
+        .guest-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .guest-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .guest-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(220,20,60,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .guest-card h3 {
+            font-size: 2rem;
+            color: #dc143c;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .guest-card .role {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+        }
+
+        .guest-card p {
+            line-height: 1.6;
+            color: #ccc;
+            position: relative;
+            z-index: 1;
+        }
+
+        .inscription-section {
+            background: linear-gradient(135deg, #000 0%, #dc143c 100%);
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .inscription-section h2 {
+            color: white;
+        }
+
+        .inscription-section h2::after {
+            background: white;
+        }
+
+        .form-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 700px;
+            margin: 3rem auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .form-container h3 {
+            color: #dc143c;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #dc143c;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: #dc143c;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            background: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 20, 60, 0.3);
+        }
+
+        footer {
+            background: #000;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-event-content h1 {
+                font-size: 3rem;
+            }
+
+            .route-container {
+                height: 300px;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .logo img {
+                height: 35px;
+            }
+
+            .route-cities {
+                gap: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <img src="logo.png" alt="RaceWay Logo" onerror="this.style.display='none'">
+            </div>
+            <ul>
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#parcours">Cap sur Monaco</a></li>
+                <li><a href="#velos">Nos Vélos</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="accueil" class="hero-event">
+        <div class="hero-event-content">
+            <h1>CAP SUR MONACO</h1>
+            <p class="date"> 🗓️ Événement RaceWay 2026</p>
+            <p>Tentez votre chance pour participer à pour une sortie vélo d'exception le long de la Côte d'Azur avec notre nouveau modèle RW840. De Nice à Monaco, vivez une expérience inoubliable qui se terminera sur le mythique circuit de Formule 1 de Monaco !</p>
+            <a href="#inscription" class="btn">Je m'inscris</a>
+        </div>
+    </section>
+
+    <section id="parcours" class="parcours-section">
+        <h2>Le Parcours</h2>
+        <p style="text-align: center; font-size: 1.2rem; color: #666; max-width: 800px; margin: 0 auto 3rem;">
+            Un tracé spectaculaire longeant la Méditerranée, de Nice à Monaco, avec une arrivée mythique sur le circuit de F1
+        </p>
+
+        <div class="parcours-map">
+            <div class="route-container">
+                <img src="Parcours.png" alt="Parcours Nice - Monaco">
+            </div>
+            <div class="route-cities">
+                <div class="city-marker">
+                    <h4>Nice</h4>
+                    <p>Point de départ</p>
+                </div>
+	  	 <div class="city-marker">
+                    <h4>-</h4>
+                </div>
+                <div class="city-marker">
+                    <h4>Monaco</h4>
+                    <p>Arrivée sur le circuit F1</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="icon">📍</div>
+                <h3>Distance</h3>
+                <p>Environ 22 km le long de la côte méditerranéenne, parcours adapté à tous les niveaux</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">⛰️</div>
+                <h3>Dénivelé</h3>
+                <p>Parcours côtier avec quelques montées pittoresques offrant des vues exceptionnelles</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">🌊</div>
+                <h3>Vue mer</h3>
+                <p>Tout le long du parcours, profitez de panoramas à couper le souffle sur la Méditerranée</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">🏎️</div>
+                <h3>Circuit F1</h3>
+                <p>Arrivée triomphale sur le mythique circuit du Grand Prix de Monaco</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="infos" class="highlights-section">
+        <h2>Infos Pratiques</h2>
+        <div class="highlights-grid">
+            <div class="highlight-card">
+                <h3>🕐 Horaires</h3>
+                <ul>
+                    <li>Accueil et briefing : 9h00</li>
+                    <li>Départ groupé : 10h00</li>
+                    <li>Arrivée estimée : 12h30 - 13h30</li>
+                    <li>Ravitaillement : jusqu'à 15h00</li>
+                </ul>
+            </div>
+            <div class="highlight-card">
+                <h3>🍽️ Ravitaillement</h3>
+                <ul>
+                    <li>Boissons énergétiques et eau</li>
+                    <li>Fruits frais et barres énergétiques</li>
+                    <li>Collations variées</li>
+                    <li>Ravitaillement à l'arrivée</li>
+                </ul>
+            </div>
+            <div class="highlight-card">
+                <h3>🔧 Services inclus</h3>
+                <ul>
+                    <li>Voiture balai avec GMK</li>
+                    <li>Assistance mécanique</li>
+                    <li>Encadrement professionnel</li>
+                    <li>Assurance parcours</li>
+                    <li>Pack souvenir RaceWay</li>
+                </ul>
+            </div>
+            <div class="highlight-card">
+                <h3>🎁 Tirage au sort exclusif</h3>
+                <ul>
+                    <li>50 participants tirés au sort</li>
+                    <li>Test du nouveau vélo RaceWay - RW840</li>
+                    <li>Expérience unique réservée</li>
+                    <li>Feedback privilégié</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="invites" class="guests-section">
+        <h2>Nos Invités d'Exception</h2>
+        <div class="guest-cards">
+            <div class="guest-card">
+                <h3>GMK</h3>
+                <p class="role">⭐ Voiture Balai</p>
+                <p>Personnalité reconnue du monde automobile et entrepreneur, il assurera votre sécurité tout au long du parcours dans la voiture balai. Les participants auront l’opportunité de le rencontrer à l’arrivée sur le circuit de Monaco et de partager un moment privilégié dans le cadre de cette expérience sportive unique.</p>
+            </div>
+            <div class="guest-card">
+                <h3>Tadej Pogačar</h3>
+                <p class="role">🏆 Invité d'Honneur à l'Arrivée</p>
+                <p>Le champion slovène, triple vainqueur du Tour de France et l'un des plus grands cyclistes de sa génération, vous accueillera personnellement à l'arrivée sur le circuit de Monaco. Une opportunité unique de rencontrer une légende vivante du cyclisme et de partager un moment exceptionnel avec lui.</p>
+            </div>
+        </div>
+    </section>
+
+    <section style="background: linear-gradient(135deg, #dc143c 0%, #000 100%); padding: 5rem 2rem; color: white;">
+        <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+            <h2 style="color: white; font-size: 3rem; margin-bottom: 2rem;">🎁 Opportunité Exclusive</h2>
+            <div style="background: rgba(255,255,255,0.1); padding: 3rem; border-radius: 20px; backdrop-filter: blur(10px); box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">🚴</div>
+                <h3 style="font-size: 2.5rem; margin-bottom: 1.5rem; color: #fff;">Testez Notre Nouveau Vélo !</h3>
+                <p style="font-size: 1.3rem; line-height: 1.8; margin-bottom: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+                    <strong style="color: #fff; font-size: 1.5rem;">50 participants seront tirés au sort</strong> pour avoir l'opportunité exclusive de tester en avant-première le tout nouveau vélo RaceWay RW840, développé spécialement pour la compétition de haut niveau.
+                </p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 3rem;">
+                    <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 15px;">
+                        <div style="font-size: 2.5rem; margin-bottom: 1rem;">✨</div>
+                        <h4 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Technologie de pointe</h4>
+                        <p style="font-size: 1rem; color: #e0e0e0;">Découvrez les dernières innovations</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 15px;">
+                        <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎯</div>
+                        <h4 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Test en conditions réelles</h4>
+                        <p style="font-size: 1rem; color: #e0e0e0;">Sur le parcours Nice-Monaco</p>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 15px;">
+                        <div style="font-size: 2.5rem; margin-bottom: 1rem;">💬</div>
+                        <h4 style="font-size: 1.3rem; margin-bottom: 0.5rem;">Votre avis compte</h4>
+                        <p style="font-size: 1rem; color: #e0e0e0;">Partagez votre expérience</p>
+                    </div>
+                </div>
+                <p style="font-size: 1.1rem; margin-top: 2.5rem; padding: 1.5rem; background: rgba(255,255,255,0.15); border-radius: 10px; border-left: 4px solid #fff;">
+                    <strong>📢 Important :</strong> Le tirage au sort sera effectué parmi tous les participants inscrits. Les heureux gagnants seront contactés 72h avant l'événement.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="inscription" class="inscription-section">
+        <h2>Inscription</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+            Les places sont limitées ! Ne manquez pas cette expérience unique.
+        </p>
+        
+        <div class="form-container">
+            <h3>Formulaire d'Inscription</h3>
+            <form>
+                <div class="form-group">
+                    <label for="nom">Nom complet *</label>
+                    <input type="text" id="nom" name="nom" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="telephone">Téléphone *</label>
+                    <input type="tel" id="telephone" name="telephone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="age">Âge</label>
+                    <input type="number" id="age" name="age" min="18">
+                </div>
+                
+                <div class="form-group">
+                    <label for="niveau">Niveau de pratique *</label>
+                    <select id="niveau" name="niveau" required>
+                        <option value="">Sélectionnez votre niveau</option>
+                        <option value="debutant">Débutant</option>
+                        <option value="intermediaire">Intermédiaire</option>
+                        <option value="confirme">Confirmé</option>
+                        <option value="expert">Expert</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="commentaires">Commentaires / Besoins particuliers</label>
+                    <textarea id="commentaires" name="commentaires" rows="4"></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Confirmer mon inscription</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 RaceWay - Cap sur Monaco</p>
+        <p>contact@raceway.fr | +33 6 18 82 09 84</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Merci pour votre inscription ! Nous vous contacterons très bientôt avec les détails de l\'événement.');
+        });
+    </script>
+</body>
+</html>
